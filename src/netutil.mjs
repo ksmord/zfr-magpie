@@ -46,7 +46,7 @@ export function nodeResToWeb(res) {
   return new Response(body, { status: res.statusCode || 502, headers: h });
 }
 
-export function nodeRequest(url, { method = "POST", headers = {}, body = null, family, localAddress, agent, signal }) {
+export function nodeRequest(url, { method = "POST", headers = {}, body = null, family, localAddress, agent, signal, absoluteForm = false }) {
   const u = new URL(url);
   const isHttps = u.protocol === "https:";
   const mod = isHttps ? https : http;
@@ -55,7 +55,10 @@ export function nodeRequest(url, { method = "POST", headers = {}, body = null, f
     const opts = {
       hostname: u.hostname,
       port: Number(u.port || (isHttps ? 443 : 80)),
-      path: `${u.pathname}${u.search}`,
+      // Plain HTTP through a CONNECT tunnel must be addressed in absolute-form, or the
+      // proxy has no idea which host the request is for. HTTPS keeps origin-form because
+      // the tunnel already names the host and TLS carries SNI.
+      path: absoluteForm ? u.href : `${u.pathname}${u.search}`,
       method, headers,
       ...(family ? { family } : {}),
       ...(localAddress ? { localAddress } : {}),

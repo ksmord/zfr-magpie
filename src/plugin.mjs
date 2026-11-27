@@ -8,15 +8,22 @@
 import { EgressPool } from "./egress.mjs";
 import { executeChat } from "./router.mjs";
 import { BUILTIN_CATALOG } from "./catalog.mjs";
-import { OPENCODE_ZEN_BASE } from "./constants.mjs";
+import { ONESEARCH_BASE, ONESEARCH_CHAT_PATH, Lane, OPENCODE_ZEN_BASE } from "./constants.mjs";
 
 const PROVIDER_ID = "zfr";
 const NPM = "@ai-sdk/openai-compatible";
 
+/** `api.url` is what the host shows/probes per model, not what we actually call —
+ *  executeChat() picks the real URL. ONESEARCH still needs its own path here so a
+ *  `models` probe does not look like it points at opencode. */
+const apiUrlOf = (m) => (m.lane === Lane.ONESEARCH
+  ? `${ONESEARCH_BASE}${ONESEARCH_CHAT_PATH}`
+  : `${OPENCODE_ZEN_BASE}/chat/completions`);
+
 const modelEntry = (m) => ({
   id: m.id,
   name: m.id,
-  api: { id: m.id, url: `${OPENCODE_ZEN_BASE}/chat/completions`, npm: NPM },
+  api: { id: m.id, url: apiUrlOf(m), npm: NPM },
   status: "active",
   headers: {},
   options: {},
@@ -32,7 +39,13 @@ const modelEntry = (m) => ({
   },
 });
 
-const modelsAsConfig = () => Object.fromEntries(BUILTIN_CATALOG.map((m) => [m.id, modelEntry(m)]));
+/** Duplicate ids (the Cline-lane poolside row) collapse to the first — the host keys
+ *  its model table by id, and the first row is the routable one. */
+const modelsAsConfig = () => {
+  const out = {};
+  for (const m of BUILTIN_CATALOG) if (!out[m.id]) out[m.id] = modelEntry(m);
+  return out;
+};
 
 /** Parse the host's fetch arguments into one chat body.
  *  Verified call shape: f(url, {method, headers, body: <string>, signal}).
@@ -115,6 +128,12 @@ export const ZfrMagpiePlugin = async ({ client } = {}, options = {}) => {
                 allowModelFailover,
                 signal: parsed.signal,
                 baseOverrides: options.baseOverrides,
+                // The OneSearch ring re-sends on a limit *body*, which is otherwise
+                // invisible: the caller just sees a late answer. Surface each retry so
+                // a slow reply in the host log is explainable instead of mysterious.
+                onOnesearchRetry: (attempt, status, text) => log("warn",
+                  `zfr: onesearch rate-limited (attempt ${attempt}, status ${status}) `
+                  + `— retrying: ${String(text).slice(0, 120)}`),
               });
               if (out.kind === "stream") {
                 return new Response(out.body, {

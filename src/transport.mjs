@@ -66,9 +66,18 @@ export function makeSender(node) {
 
     const spec = node.spec;
 
-    // http:// proxy — Bun native proxy option.
+    // http:// proxy — Bun has a native `proxy` option, Node does not. Calling
+    // `fetch(url, {proxy})` on Node does not throw: it **silently ignores** the option
+    // and dials the target from the machine's own IP, which is exactly the leak this
+    // plugin exists to avoid. So the http branch tunnels through the proxy explicitly
+    // and never relies on a runtime-specific extra.
     if (/^https?:\/\//i.test(spec)) {
-      return fetch(url, { method: "POST", headers: hdrObj, body, signal: sig, proxy: spec });
+      const isHttps = new URL(url).protocol === "https:";
+      const agent = proxyAgent(spec, url, isHttps, sig, timeoutMs);
+      return nodeRequest(url, {
+        method: "POST", headers: hdrObj, body, agent, signal: sig,
+        absoluteForm: !isHttps,
+      });
     }
 
     // socks5:// — manual SOCKS5 tunnel + node http(s).Agent.

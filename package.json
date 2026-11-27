@@ -1,7 +1,7 @@
 {
   "name": "zfr-magpie",
-  "version": "0.0.1",
-  "description": "Self-contained Magpie provider plugin: zfr-core multi-egress IP rotation, OpenCode v2.1.3 protocol fingerprint, cooldown failover — pure JS/TS, no Rust, no sidecar, no gateway.",
+  "version": "0.2.0",
+  "description": "Self-contained Magpie provider plugin: zfr-core multi-egress IP rotation, OpenCode v2.1.3 protocol fingerprint, OneSearch (begamob) lane, cooldown failover — pure JS/TS, no Rust, no sidecar, no gateway.",
   "type": "module",
   "main": "./index.mjs",
   "exports": {
@@ -13,6 +13,7 @@
     "README.md",
     "LICENSE",
     "NOTICE",
+    ".upstream.json",
     "assets/icon.svg",
     "assets/icon.png",
     "assets/icon-128.png"
@@ -26,6 +27,8 @@
     "zfr-core",
     "zen",
     "kilo",
+    "onesearch",
+    "begamob",
     "egress-rotation",
     "failover"
   ],
@@ -41,8 +44,11 @@
     "url": "https://github.com/ksmord/zfr-magpie/issues"
   },
   "scripts": {
-    "check": "node --check index.mjs && node --check src/catalog.mjs && node --check src/constants.mjs && node --check src/egress.mjs && node --check src/fingerprint.mjs && node --check src/netutil.mjs && node --check src/plugin.mjs && node --check src/router.mjs && node --check src/sse.mjs && node --check src/transport.mjs",
-    "test": "node test/test-unit.mjs",
+    "check": "node --check index.mjs && node --check src/catalog.mjs && node --check src/constants.mjs && node --check src/egress.mjs && node --check src/fingerprint.mjs && node --check src/netutil.mjs && node --check src/onesearch.mjs && node --check src/plugin.mjs && node --check src/router.mjs && node --check src/sse.mjs && node --check src/transport.mjs && node --check test/test-unit.mjs && node --check test/test-host-discovery.mjs && node --check test/test-integration.mjs && node --check test/test-transport.mjs && node --check scripts/check-upstream.mjs",
+    "test": "node test/test-unit.mjs && node test/test-host-discovery.mjs",
+    "test:unit": "node test/test-unit.mjs",
+    "test:host": "node test/test-host-discovery.mjs",
+    "test:bun": "bun test/test-transport.mjs && bun test/test-integration.mjs",
     "upstream": "node scripts/check-upstream.mjs"
   },
   "magpie": {

@@ -75,6 +75,17 @@ await hooks.config(cfg);
 console.log("CONFIG_PROVIDER_KEYS", JSON.stringify(Object.keys(cfg.provider)));
 assert.ok(cfg.provider.zfr, "config must declare provider zfr");
 assert.ok(cfg.provider.zfr.models && Object.keys(cfg.provider.zfr.models).length > 0, "models declared");
+// Host keys its model table by id, so the catalog's 31 rows collapse to 30 entries
+// here. The Cline-lane poolside row is the duplicate; the routable copy wins.
+assert.equal(Object.keys(cfg.provider.zfr.models).length, 30, "30 unique model ids reach the host");
+const osm = cfg.provider.zfr.models["gpt-5-mini"];
+assert.ok(osm, "OneSearch bare id is declared");
+assert.equal(osm.api.url, "https://chat-ai.begamob.com/api/v3/chat/stream",
+  "OneSearch model points at its own upstream path, not opencode");
+assert.equal(cfg.provider.zfr.models["gemini-2.5-pro"].api.url, osm.api.url);
+assert.equal(osm.limit.context, 400000);
+assert.equal(osm.capabilities.attachment, true);
+assert.ok(!cfg.provider.zfr.models["poolside/laguna-s-2.1:free"].api.url.includes("begamob"));
 
 // auth hook: host registers h.auth into auths() map; methods()/options() read from it
 assert.ok(hooks.auth && typeof hooks.auth === "object", "auth hook required");

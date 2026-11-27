@@ -53,6 +53,8 @@ await t("plugin contract: named function, config declares provider+models, loade
   await p.config(cfg);
   assert.ok(cfg.provider.zfr);
   assert.ok(cfg.provider.zfr.models["beam-free"]);
+  // 31 catalog rows → 30 host entries (Cline poolside dup collapses onto Kilo's).
+  assert.equal(Object.keys(cfg.provider.zfr.models).length, 30);
   const o = await p.auth.loader(async () => ({}));
   assert.equal(typeof o.fetch, "function");
   assert.equal(typeof o.baseURL, "string");

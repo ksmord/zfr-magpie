@@ -69,8 +69,14 @@ export const GROQ_API_BASE = "https://api.groq.com/openai/v1";
 export const NVIDIA_API_BASE = "https://integrate.api.nvidia.com/v1";
 export const OPENROUTER_API_BASE = "https://openrouter.ai/api/v1";
 
+export const ONESEARCH_BASE = "https://chat-ai.begamob.com";
+export const ONESEARCH_CHAT_PATH = "/api/v3/chat/stream";
+
 // egress.rs 309 — verbatim.
 export const RELAY_QUOTA_COOLDOWN_SECS = 90;
+// relay exits get a fresh egress IP on every cold boot (egress.rs 210-214 +
+// modal/relay.py SCALEDOWN_WINDOW_SECS). Not in the .rs, kept as before.
+export const SCALEDOWN_WINDOW_SECS = 300;
 
 // fingerprint.rs 366-373 — verbatim top-level key order for OpenCode 2.x JSON.stringify.
 export const V2_KEY_ORDER = ["model", "messages", "tools", "stream", "stream_options", "max_completion_tokens"];
@@ -82,4 +88,7 @@ export const Lane = Object.freeze({
   GROQ_FREE: "groq_free",
   NVIDIA_FREE: "nvidia_free",
   OPENROUTER_FREE: "openrouter_free",
+  // begamob / OneSearch AI — non-OpenAI upstream, spat out as OpenAI by the
+  // AI 反代网关 v1.0.0 APK (com.aiproxy.gateway.onesearch).
+  ONESEARCH: "onesearch",
 });

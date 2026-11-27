@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   issues: write
 
 jobs:
@@ -51,11 +51,15 @@ jobs:
             echo '```'
             echo
             echo "## 适配检查清单"
-            echo "- [ ] \`/v1/models\` 返回字段是否变化（\`data[].id\`、\`context_length\`、\`max_output_tokens\`、\`reasoning\`、\`tool_call\`）→ \`models.mjs\`"
-            echo "- [ ] 鉴权方式是否变化（当前：可选 \`--api-key\`，Bearer）→ \`provider.mjs\`"
-            echo "- [ ] 默认端口是否变化（当前 18788）→ \`models.mjs\` / README"
-            echo "- [ ] 上游 README 有没有新增插件相关能力可以暴露到 Magpie"
+            echo "- [ ] \`builtin_catalog()\` 行数/字段是否变化（\`id\`/\`lane\`/\`context_window\`/\`max_output\`/\`vision\`/\`reasoning\`）→ \`src/catalog.mjs\`"
+            echo "- [ ] \`resolve_model()\` 前缀与别名是否变化 → \`src/catalog.mjs\`（注意：本仓库额外有 \`ONESEARCH_BARE_IDS\` 表）"
+            echo "- [ ] \`kilo_equivalent()\` / \`opencode_equivalent()\` 条目是否增减 → \`src/catalog.mjs\`（**逐条 verbatim，不要写成互为逆**）"
+            echo "- [ ] \`failover_chain()\` 默认链与 env 门控是否变化 → \`src/catalog.mjs\`"
+            echo "- [ ] 各 lane 的 header/auth 是否变化（尤其 Kilo 的 \`Bearer anonymous\`）→ \`src/catalog.mjs\` \`laneConfig()\`"
+            echo "- [ ] 指纹字段（\`ses_\` 会话、gateway headers、v2 body 键序）是否变化 → \`src/fingerprint.mjs\` / \`src/constants.mjs\`"
+            echo "- [ ] OneSearch（begamob）不是上游 lane，但它跟 \`router.rs\` 的失败分类共用一条路径：\`src/onesearch.mjs\` 的 \`ONESEARCH_RATE_LIMIT_MARKERS\` 与 \`src/router.mjs\` 的 \`classifyUpstreamFailure()\` 是否还对得上"
+            echo "- [ ] 上游有没有新增 lane 或协议能力可以暴露到 Magpie"
             echo
-            echo "适配完成后运行 \`node scripts/check-upstream.mjs --write\` 并提交 \`.upstream.json\`。"
+            echo "适配完成后：\`npm run check && npm test\`（\`test-unit\` 纯函数，Node 即可）；有 Bun 再补 \`bun test/test-transport.mjs\` 与 \`bun test/test-integration.mjs\`、\`node test/test-host-discovery.mjs\`。最后运行 \`node scripts/check-upstream.mjs --write\` 并提交 \`.upstream.json\`。"
           } > /tmp/body.md
           gh issue create --title "$TITLE" --body-file /tmp/body.md

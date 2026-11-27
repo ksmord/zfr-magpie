@@ -4,8 +4,11 @@
 
 - **zfr-core** — https://github.com/wayne091106-hash/zfr-core
   Copyright (c) 2026 wayne091106-hash，MIT License。
-  本项目**不包含** zfr-core 的 Rust 源码，只通过其本地 HTTP 接口（默认
-  `http://127.0.0.1:18788/v1`）交互。运行前需自行安装 zfr-core。
+  本项目是 zfr-core 的**纯 JS/TS 重写**：catalog、failover 链、指纹与路由对齐上游；
+  少数声明式字段在源被清除后按对称形状补齐，位置在 `src/constants.mjs` 顶部
+  以 `[reconstructed]` 标出（均为工具元数据，不参与路由判定）。
+  **不包含**其 Rust 源码，也**不依赖**它运行——无需安装 zfr-core、无需 `zfr serve`、
+  无 sidecar。基线上游 commit 见 `.upstream.json`。
 
 本项目的插件契约参考并遵循：
 

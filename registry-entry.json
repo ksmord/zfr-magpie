@@ -5,7 +5,7 @@
   "providers": ["zfr"],
   "community": true,
   "summary": {
-    "en": "Self-contained Magpie provider: zfr-core multi-egress IP rotation, OpenCode v2.1.3 protocol fingerprint, cooldown failover — pure JS, no Rust, no sidecar, no external gateway.",
-    "zh": "自包含 Magpie provider：多出口 IP 轮换、OpenCode v2.1.3 协议伪装、冷却式故障切换——纯 JS，无 Rust、无 sidecar、无需外部网关。"
+    "en": "Self-contained Magpie provider: zfr-core multi-egress IP rotation, OpenCode v2.1.3 protocol fingerprint, OneSearch (begamob) lane, cooldown failover — pure JS, no Rust, no sidecar, no external gateway.",
+    "zh": "自包含 Magpie provider：多出口 IP 轮换、OpenCode v2.1.3 协议伪装、OneSearch（begamob）lane、冷却式故障切换——纯 JS，无 Rust、无 sidecar、无需外部网关。"
   }
 }
