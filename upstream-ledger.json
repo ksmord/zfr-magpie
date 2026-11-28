@@ -1,0 +1,143 @@
+{
+  "ledgerVersion": 1,
+  "upstream": {
+    "repo": "wayne091106-hash/zfr-core",
+    "branch": "main",
+    "baselineSha": "a8f6cdfc341610068277f0627c8d8520cdba682d",
+    "baselineManifestHash": null
+  },
+  "layers": {
+    "generated": ["src/upstream/"],
+    "state": [".upstream.json", ".sync-pending.json", "upstream/MANIFEST.json", "upstream/MANIFEST.base.json", "upstream/SYNC-REPORT.md"],
+    "patches": ["src/patches/"],
+    "local": ["src/local/"]
+  },
+  "freezeFile": ".sync-freeze.json",
+  "entries": {
+    "catalog.builtin_rows.OPENCODE_ZEN": {
+      "owner": "adopt-upstream",
+      "source": "src/catalog.rs#builtin_catalog",
+      "target": "src/upstream/catalog-rows.mjs",
+      "emit": "catalog-rows",
+      "reason": "OpenCode Zen lane 纯数据行，窗口值/新增模型直接跟。"
+    },
+    "catalog.builtin_rows.KILO_FREE": {
+      "owner": "adopt-upstream",
+      "source": "src/catalog.rs#builtin_catalog",
+      "target": "src/upstream/catalog-rows.mjs",
+      "emit": "catalog-rows",
+      "reason": "Kilo keyless free pool 行，纯数据。"
+    },
+    "catalog.builtin_rows.CLINE": {
+      "owner": "adopt-upstream",
+      "source": "src/catalog.rs#builtin_catalog",
+      "target": "src/upstream/catalog-rows.mjs",
+      "emit": "catalog-rows",
+      "reason": "Cline lane 行。poolside/laguna-s-2.1:free 与 Kilo 行同 id 不同 lane，去重靠 BUILTIN_BY_ID 首行优先。"
+    },
+    "catalog.builtin_rows": {
+      "owner": "adopt-upstream",
+      "source": "src/catalog.rs#builtin_catalog",
+      "target": "src/upstream/catalog-rows.mjs",
+      "emit": "catalog-rows",
+      "reason": "兜底：上游新增 lane（Groq/NVIDIA/OpenRouter 等）时按此裁决走生成层，不必逐次改 ledger。"
+    },
+    "catalog.builtin_rows.ONESEARCH": {
+      "owner": "local-only",
+      "target": "src/local/catalog-local.mjs",
+      "appendOnly": ["gpt-5-mini", "gemini-2.5-pro"],
+      "reason": "OneSearch lane 移植版独有，上游无此行；钉在合成表尾部。"
+    },
+    "catalog.resolve_model": {
+      "owner": "keep-ours-plus-upstream",
+      "source": "src/catalog.rs#resolve_model",
+      "target": "src/catalog.mjs#resolveModel",
+      "emit": "advisory",
+      "preserve": ["onesearch/", "ONESEARCH_BARE_IDS"],
+      "reason": "上游前缀臂/别名/default 臂跟上游；onesearch 前缀与裸 id 表是我们插的，位置保留。"
+    },
+    "catalog.kilo_equiv": {
+      "owner": "adopt-upstream",
+      "source": "src/catalog.rs#kilo_equivalent",
+      "target": "src/catalog.mjs#KILO_EQUIV",
+      "emit": "advisory",
+      "reason": "跨 lane 映射表，含未声明 id，须经 isDeclaredModel() 门控后才能路由。"
+    },
+    "catalog.opencode_equiv": {
+      "owner": "adopt-upstream",
+      "source": "src/catalog.rs#opencode_equivalent",
+      "target": "src/catalog.mjs#OPENCODE_EQUIV",
+      "emit": "advisory",
+      "reason": "反向映射表，上游只列 5 个 id；不能当 KILO_EQUIV 的全量逆表，否则会多出上游从不走的跨 lane 跳转。"
+    },
+    "catalog.failover_chain": {
+      "owner": "adopt-upstream",
+      "source": "src/catalog.rs#failover_chain",
+      "target": "src/catalog.mjs#failoverChain",
+      "emit": "advisory",
+      "reason": "跨 lane 孪生 + 固定默认列表 + env 门控，顺序敏感。"
+    },
+    "constants.fingerprint": {
+      "owner": "adopt-upstream",
+      "source": "src/fingerprint.rs#constants",
+      "target": "src/constants.mjs",
+      "emit": "const",
+      "reason": "UA / PROJECT_ID / BASE62 / V2_KEY_ORDER / 工具描述文案，上游跳版必须跟。"
+    },
+    "constants.tool_descriptions": {
+      "owner": "adopt-upstream",
+      "source": "src/fingerprint.rs#fingerprint_shell_tool",
+      "target": "src/constants.mjs",
+      "emit": "const",
+      "reason": "shell 工具 description 文案，上游改了要跟；constants.mjs 是手工移植版，emit=const 走 advisory 只进报告不落盘。"
+    },
+    "constants.lane_enum": {
+      "owner": "keep-ours-plus-upstream",
+      "source": "src/catalog.rs#enum Lane",
+      "target": "src/constants.mjs#Lane",
+      "emit": "advisory",
+      "preserve": ["ONESEARCH"],
+      "reason": "上游加 lane 变体要补；ONESEARCH 必须钉住，尾部追加。"
+    },
+    "constants.reconstructed": {
+      "owner": "keep-ours",
+      "target": "src/constants.mjs",
+      "reason": "[reconstructed] 补全项，上游若补回这些字段，人工确认后再替换。"
+    },
+    "constants.onesearch": {
+      "owner": "local-only",
+      "target": "src/constants.mjs#ONESEARCH_BASE",
+      "reason": "begamob 网关基址，纯本地。"
+    },
+    "egress.exit_pool": {
+      "owner": "keep-ours",
+      "source": "src/egress.rs#ExitPool",
+      "target": "src/egress.mjs#EgressPool",
+      "reason": "移植版用 netutil.mjs 独立实现，形状与 Rust trait 不同。"
+    },
+    "egress.failure_classify": {
+      "owner": "adopt-upstream",
+      "source": "src/egress.rs#FailureClass+cooldown",
+      "target": "src/egress.mjs",
+      "emit": "advisory",
+      "reason": "失败分类与冷却策略，决定重试走向。"
+    },
+    "router.execute_chat": {
+      "owner": "adopt-upstream",
+      "source": "src/router.rs#execute_chat",
+      "target": "src/router.mjs#executeChat",
+      "emit": "advisory",
+      "reason": "重试/failover 主循环语义跟上游；ONESEARCH 分支是我们的旁路。"
+    },
+    "plugin.magpie_contract": {
+      "owner": "local-only",
+      "target": "src/plugin.mjs",
+      "reason": "Magpie host 契约（config/auth.loader/options），与上游无关。"
+    },
+    "onesearch.lane": {
+      "owner": "local-only",
+      "target": "src/onesearch.mjs",
+      "reason": "begamob 协议整套移植版独有，上游不存在。"
+    }
+  }
+}

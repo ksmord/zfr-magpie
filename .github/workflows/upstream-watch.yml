@@ -1,65 +1,152 @@
 name: upstream-watch
 
+# 上游 zfr-core 一有更新：
+#   1. 比对 sha
+#   2. 抽取上游语义 -> 三方比对 -> 只写生成层
+#   3. 跑门禁（语法 + 测试 + parity）
+#   4. 干净就开 PR，有冲突就打 needs-human
+#
+# 所有写入都受 ledger + guard 双重约束，
+# src/local/ 与 src/patches/ 在脚本层面就是硬拒绝路径。
+
 on:
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '只出报告，不写任何文件'
+        type: boolean
+        default: false
 
+# GITHUB_TOKEN 开的 PR 不会触发其它 workflow（GitHub 防递归）。
+# 优先用 SYNC_PAT；没配才退回 GITHUB_TOKEN（此时 CI 不跟着跑）。
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
   issues: write
 
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: false
+
 jobs:
-  check:
+  sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: 检出
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_PAT || secrets.GITHUB_TOKEN }}
 
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: 比对上游 zfr-core
+      - name: 比对上游 sha
         id: check
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set +e
           node scripts/check-upstream.mjs --json > upstream.json
-          code=$?
-          cat upstream.json
-          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
           set -e
+          cat upstream.json
 
-      - name: 有更新就开工单（同 sha 去重）
+      - name: 抽出目标 sha
+        id: meta
         if: steps.check.outputs.code == '1'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           SHA=$(node -e "console.log(require('./upstream.json').latest)")
-          SHORT=${SHA:0:7}
-          TITLE="upstream: zfr-core 更新到 ${SHORT}"
-          if gh issue list --state open --search "$TITLE in:title" --json number --jq 'length' | grep -qv '^0$'; then
-            echo "已有同 sha 的工单，跳过"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "short=${SHA:0:7}" >> "$GITHUB_OUTPUT"
+
+      - name: 抽取 + 三方比对 + 写生成层
+        id: sync
+        if: steps.check.outputs.code == '1'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set +e
+          if [ "$DRY" = "true" ]; then
+            node scripts/upstream-sync.mjs --from upstream.json --dry-run
+          else
+            node scripts/upstream-sync.mjs --from upstream.json
+          fi
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          set -e
+          exit 0
+
+      - name: 门禁
+        id: gate
+        if: steps.check.outputs.code == '1' && inputs.dry_run != true
+        run: |
+          set +e
+          npm run check && npm test && node scripts/verify-parity.mjs
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          set -e
+          exit 0
+
+      - name: 开 PR 或挂 needs-human
+        if: steps.check.outputs.code == '1' && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_PAT || secrets.GITHUB_TOKEN }}
+          SYNC_CODE: ${{ steps.sync.outputs.code }}
+          GATE_CODE: ${{ steps.gate.outputs.code }}
+          SHORT: ${{ steps.meta.outputs.short }}
+        run: |
+          set -euo pipefail
+          BRANCH="sync/zfr-core-${SHORT}"
+          CLEAN=false
+          [ "$SYNC_CODE" = "0" ] && [ "$GATE_CODE" = "0" ] && CLEAN=true
+
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "工作区无改动，结束。"
             exit 0
           fi
-          {
-            echo "上游 \`wayne091106-hash/zfr-core\` 更新到 \`${SHA}\`。"
-            echo
-            echo '```json'
-            cat upstream.json
-            echo '```'
-            echo
-            echo "## 适配检查清单"
-            echo "- [ ] \`builtin_catalog()\` 行数/字段是否变化（\`id\`/\`lane\`/\`context_window\`/\`max_output\`/\`vision\`/\`reasoning\`）→ \`src/catalog.mjs\`"
-            echo "- [ ] \`resolve_model()\` 前缀与别名是否变化 → \`src/catalog.mjs\`（注意：本仓库额外有 \`ONESEARCH_BARE_IDS\` 表）"
-            echo "- [ ] \`kilo_equivalent()\` / \`opencode_equivalent()\` 条目是否增减 → \`src/catalog.mjs\`（**逐条 verbatim，不要写成互为逆**）"
-            echo "- [ ] \`failover_chain()\` 默认链与 env 门控是否变化 → \`src/catalog.mjs\`"
-            echo "- [ ] 各 lane 的 header/auth 是否变化（尤其 Kilo 的 \`Bearer anonymous\`）→ \`src/catalog.mjs\` \`laneConfig()\`"
-            echo "- [ ] 指纹字段（\`ses_\` 会话、gateway headers、v2 body 键序）是否变化 → \`src/fingerprint.mjs\` / \`src/constants.mjs\`"
-            echo "- [ ] OneSearch（begamob）不是上游 lane，但它跟 \`router.rs\` 的失败分类共用一条路径：\`src/onesearch.mjs\` 的 \`ONESEARCH_RATE_LIMIT_MARKERS\` 与 \`src/router.mjs\` 的 \`classifyUpstreamFailure()\` 是否还对得上"
-            echo "- [ ] 上游有没有新增 lane 或协议能力可以暴露到 Magpie"
-            echo
-            echo "适配完成后：\`npm run check && npm test\`（\`test-unit\` 纯函数，Node 即可）；有 Bun 再补 \`bun test/test-transport.mjs\` 与 \`bun test/test-integration.mjs\`、\`node test/test-host-discovery.mjs\`。最后运行 \`node scripts/check-upstream.mjs --write\` 并提交 \`.upstream.json\`。"
-          } > /tmp/body.md
-          gh issue create --title "$TITLE" --body-file /tmp/body.md
+
+          git config user.name  "upstream-sync[bot]"
+          git config user.email "upstream-sync@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A
+          git commit -m "chore(upstream): sync zfr-core to ${SHORT}" \
+                     -m "自动化同步：仅写入 src/upstream/ 与状态文件。src/local/ 与 src/patches/ 未触碰。"
+
+          # 同一 sha 重跑要幂等，所以强制推
+          git push -f origin "$BRANCH"
+
+          TITLE="upstream: zfr-core 更新到 ${SHORT}"
+          if [ "$(gh pr list --head "$BRANCH" --json number --jq 'length')" != "0" ]; then
+            echo "同分支 PR 已存在，跳过创建。"
+            exit 0
+          fi
+
+          BODY_FILE=upstream/SYNC-REPORT.md
+          [ -f "$BODY_FILE" ] || echo "（本轮未生成报告）" > "$BODY_FILE"
+
+          gh pr create --head "$BRANCH" --base main --title "$TITLE" --body-file "$BODY_FILE"
+
+          if [ "$CLEAN" != "true" ]; then
+            gh pr edit "$BRANCH" --add-label needs-human || true
+            PR_NO=$(gh pr view "$BRANCH" --json number --jq .number)
+            gh issue create \
+              --title "$TITLE（需人工裁决）" \
+              --body "同步未全绿：sync=${SYNC_CODE} gate=${GATE_CODE}。详情见 PR #${PR_NO}。"
+          fi
+
+      - name: 上传报告
+        if: always() && steps.check.outputs.code == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-report
+          path: |
+            upstream/SYNC-REPORT.md
+            .sync-pending.json
+          if-no-files-found: ignore
+
+      - name: 无更新
+        if: steps.check.outputs.code != '1'
+        run: echo "上游无变化。"

@@ -1,0 +1,575 @@
+{
+  "manifestVersion": 1,
+  "extractorVersion": 2,
+  "files": {
+    "src/catalog.rs": {
+      "blob": "sha256:51ec968e9f9cbcf4b8d86399a7f3752748efb781ae5965571ae89656f1de7599",
+      "bytes": 17448
+    },
+    "src/config.rs": {
+      "blob": "sha256:f3e95f8074db04c873607ddce6181e804ae491e3f9253b9b1e313823edf57cf8",
+      "bytes": 6796
+    },
+    "src/daemon.rs": {
+      "blob": "sha256:368a1b5d6214df5ecf10895cc0775291ad01e6e50d16e4d1ae248006aabbeb01",
+      "bytes": 4882
+    },
+    "src/egress.rs": {
+      "blob": "sha256:db71c2cf03179f78148aa3bd345fe5a600a47f5662b832c043ce7499ad9db41c",
+      "bytes": 18966
+    },
+    "src/fingerprint.rs": {
+      "blob": "sha256:9ea3be76cca718604c8e120f08b4f025c1024dbcc1df88f8d77f36f23be30e3f",
+      "bytes": 20057
+    },
+    "src/health.rs": {
+      "blob": "sha256:68c5c805a99bc31c5a002870810ac21d8eac8b63e6b23e4eb9eb7a0ed6c3bed8",
+      "bytes": 2908
+    },
+    "src/lib.rs": {
+      "blob": "sha256:41b4e9e839be49f61684476c4bdce4c4140dec9a31a536980286e300d1a9daec",
+      "bytes": 234
+    },
+    "src/main.rs": {
+      "blob": "sha256:c71159782e42e219da306e79567c6b14dbaf5108869d9317c11b33a10e1ea5a3",
+      "bytes": 14619
+    },
+    "src/router.rs": {
+      "blob": "sha256:50367097a0fcc8616fdf454fd659cb03c36dc189ff858500f296993f5361707d",
+      "bytes": 32070
+    },
+    "src/server.rs": {
+      "blob": "sha256:7fc3e7998e30d05e10241454f527893b94ea6bb070f2a657e6285776ecb0be1b",
+      "bytes": 10545
+    },
+    "src/service.rs": {
+      "blob": "sha256:53d822f5244b1a4be998a67896ad23d9e0eb0ebb0ee3337eabf0eeaecf6c527b",
+      "bytes": 10604
+    }
+  },
+  "units": {
+    "catalog.builtin_rows.OPENCODE_ZEN": {
+      "kind": "catalog-rows",
+      "file": "src/catalog.rs",
+      "lane": "OPENCODE_ZEN",
+      "rows": [
+        {
+          "id": "beam-free",
+          "lane": "OPENCODE_ZEN",
+          "context_window": 1048576,
+          "max_output": 131072,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"beam-free\".into(), lane: Lane::OpenCodeZen, context_window: 1_048_576, max_output: 131_072, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "cat-jam-free",
+          "lane": "OPENCODE_ZEN",
+          "context_window": 1000000,
+          "max_output": 131072,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"cat-jam-free\".into(), lane: Lane::OpenCodeZen, context_window: 1_000_000, max_output: 131_072, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "nemotron-3-ultra-free",
+          "lane": "OPENCODE_ZEN",
+          "context_window": 1000000,
+          "max_output": 131072,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"nemotron-3-ultra-free\".into(), lane: Lane::OpenCodeZen, context_window: 1_000_000, max_output: 131_072, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "nemotron-3.5-lightning-free",
+          "lane": "OPENCODE_ZEN",
+          "context_window": 262144,
+          "max_output": 262144,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"nemotron-3.5-lightning-free\".into(), lane: Lane::OpenCodeZen, context_window: 262_144, max_output: 262_144, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "flint-40b-free",
+          "lane": "OPENCODE_ZEN",
+          "context_window": 262144,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"flint-40b-free\".into(), lane: Lane::OpenCodeZen, context_window: 262_144, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "deepseek-v4.1-flash-free",
+          "lane": "OPENCODE_ZEN",
+          "context_window": 262144,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"deepseek-v4.1-flash-free\".into(), lane: Lane::OpenCodeZen, context_window: 262_144, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "glm-5.3-flash-free",
+          "lane": "OPENCODE_ZEN",
+          "context_window": 204800,
+          "max_output": 131072,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"glm-5.3-flash-free\".into(), lane: Lane::OpenCodeZen, context_window: 204_800, max_output: 131_072, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "mimo-v2.6-flash-free",
+          "lane": "OPENCODE_ZEN",
+          "context_window": 262144,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"mimo-v2.6-flash-free\".into(), lane: Lane::OpenCodeZen, context_window: 262_144, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "nemotron-3.5-super-vl-free",
+          "lane": "OPENCODE_ZEN",
+          "context_window": 262144,
+          "max_output": 65536,
+          "vision": true,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"nemotron-3.5-super-vl-free\".into(), lane: Lane::OpenCodeZen, context_window: 262_144, max_output: 65_536, vision: true, reasoning: true, }"
+        },
+        {
+          "id": "big-pickle",
+          "lane": "OPENCODE_ZEN",
+          "context_window": 200000,
+          "max_output": 32000,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"big-pickle\".into(), lane: Lane::OpenCodeZen, context_window: 200_000, max_output: 32_000, vision: false, reasoning: true, }"
+        }
+      ],
+      "hash": "sha256:e82dda08edb2cf97d6ff7c19359bb32423fdd32d25b41d8607325cb59e833fdb"
+    },
+    "catalog.builtin_rows.KILO_FREE": {
+      "kind": "catalog-rows",
+      "file": "src/catalog.rs",
+      "lane": "KILO_FREE",
+      "rows": [
+        {
+          "id": "kilo-auto/free",
+          "lane": "KILO_FREE",
+          "context_window": 256000,
+          "max_output": 65536,
+          "vision": true,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"kilo-auto/free\".into(), lane: Lane::KiloFree, context_window: 256_000, max_output: 65_536, vision: true, reasoning: true, }"
+        },
+        {
+          "id": "reflection/beam-free",
+          "lane": "KILO_FREE",
+          "context_window": 1048576,
+          "max_output": 131072,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"reflection/beam-free\".into(), lane: Lane::KiloFree, context_window: 1_048_576, max_output: 131_072, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "lane": "KILO_FREE",
+          "context_window": 1000000,
+          "max_output": 65536,
+          "vision": true,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"nvidia/nemotron-3.5-super-vl:free\".into(), lane: Lane::KiloFree, context_window: 1_000_000, max_output: 65_536, vision: true, reasoning: true, }"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "lane": "KILO_FREE",
+          "context_window": 1000000,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"nvidia/nemotron-3-ultra-550b-a55b:free\".into(), lane: Lane::KiloFree, context_window: 1_000_000, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "nvidia/nemotron-3-super-120b-a12b:free",
+          "lane": "KILO_FREE",
+          "context_window": 262144,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"nvidia/nemotron-3-super-120b-a12b:free\".into(), lane: Lane::KiloFree, context_window: 262_144, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "lane": "KILO_FREE",
+          "context_window": 1000000,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"nvidia/nemotron-3.5-lightning:free\".into(), lane: Lane::KiloFree, context_window: 1_000_000, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "cohere/north-mini-code:free",
+          "lane": "KILO_FREE",
+          "context_window": 256000,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"cohere/north-mini-code:free\".into(), lane: Lane::KiloFree, context_window: 256_000, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "poolside/laguna-s-2.1:free",
+          "lane": "KILO_FREE",
+          "context_window": 262144,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"poolside/laguna-s-2.1:free\".into(), lane: Lane::KiloFree, context_window: 262_144, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "dots-studio/dots-3-note-preview:free",
+          "lane": "KILO_FREE",
+          "context_window": 512000,
+          "max_output": 65536,
+          "vision": true,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"dots-studio/dots-3-note-preview:free\".into(), lane: Lane::KiloFree, context_window: 512_000, max_output: 65_536, vision: true, reasoning: true, }"
+        },
+        {
+          "id": "recursive/flint-v1.0:free",
+          "lane": "KILO_FREE",
+          "context_window": 262144,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"recursive/flint-v1.0:free\".into(), lane: Lane::KiloFree, context_window: 262_144, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "xingchen-agi/xing4.0-29b-a4b:free",
+          "lane": "KILO_FREE",
+          "context_window": 262144,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"xingchen-agi/xing4.0-29b-a4b:free\".into(), lane: Lane::KiloFree, context_window: 262_144, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "stealth/glyph-cluster",
+          "lane": "KILO_FREE",
+          "context_window": 256000,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"stealth/glyph-cluster\".into(), lane: Lane::KiloFree, context_window: 256_000, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "openrouter/free",
+          "lane": "KILO_FREE",
+          "context_window": 200000,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"openrouter/free\".into(), lane: Lane::KiloFree, context_window: 200_000, max_output: 65_536, vision: false, reasoning: true, }"
+        }
+      ],
+      "hash": "sha256:282f31ceadb09d33cd3d5e4dc1ee72b9f9bbc09ddd8c86b8f1973f7a2b4acd1e"
+    },
+    "catalog.builtin_rows.CLINE": {
+      "kind": "catalog-rows",
+      "file": "src/catalog.rs",
+      "lane": "CLINE",
+      "rows": [
+        {
+          "id": "z-ai/glm-5.3-flash",
+          "lane": "CLINE",
+          "context_window": 204800,
+          "max_output": 131072,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"z-ai/glm-5.3-flash\".into(), lane: Lane::Cline, context_window: 204_800, max_output: 131_072, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "cline-free/deepseek-v4.1-flash",
+          "lane": "CLINE",
+          "context_window": 1000000,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"cline-free/deepseek-v4.1-flash\".into(), lane: Lane::Cline, context_window: 1_000_000, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "cline-free/mimo-v2.6-flash",
+          "lane": "CLINE",
+          "context_window": 262144,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"cline-free/mimo-v2.6-flash\".into(), lane: Lane::Cline, context_window: 262_144, max_output: 65_536, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "cline-free/muse-spark-1.3-contributor",
+          "lane": "CLINE",
+          "context_window": 262144,
+          "max_output": 65536,
+          "vision": true,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"cline-free/muse-spark-1.3-contributor\".into(), lane: Lane::Cline, context_window: 262_144, max_output: 65_536, vision: true, reasoning: true, }"
+        },
+        {
+          "id": "cline-free/solar-pro4",
+          "lane": "CLINE",
+          "context_window": 131072,
+          "max_output": 32768,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"cline-free/solar-pro4\".into(), lane: Lane::Cline, context_window: 131_072, max_output: 32_768, vision: false, reasoning: true, }"
+        },
+        {
+          "id": "poolside/laguna-s-2.1:free",
+          "lane": "CLINE",
+          "context_window": 262144,
+          "max_output": 65536,
+          "vision": false,
+          "reasoning": true,
+          "raw": "ModelEntry { id: \"poolside/laguna-s-2.1:free\".into(), lane: Lane::Cline, context_window: 262_144, max_output: 65_536, vision: false, reasoning: true, }"
+        }
+      ],
+      "hash": "sha256:a2eca9c2dfee12159bb460ebac93a50c8e43b1970001b89aee6a774393568e24"
+    },
+    "catalog.resolve_model.arms": {
+      "kind": "match-arms",
+      "file": "src/catalog.rs",
+      "prefixes": [
+        "opencode/",
+        "kilo/",
+        "cline/",
+        "groq/",
+        "nvidia/",
+        "openrouter/"
+      ],
+      "arms": [
+        {
+          "pat": "auto",
+          "lane": "OpenCodeZen",
+          "id": "beam-free"
+        },
+        {
+          "pat": "main",
+          "lane": "OpenCodeZen",
+          "id": "beam-free"
+        },
+        {
+          "pat": "fast",
+          "lane": "OpenCodeZen",
+          "id": "beam-free"
+        },
+        {
+          "pat": "deep",
+          "lane": "OpenCodeZen",
+          "id": "nemotron-3-ultra-free"
+        },
+        {
+          "pat": "code",
+          "lane": "OpenCodeZen",
+          "id": "deepseek-v4.1-flash-free"
+        },
+        {
+          "pat": "vision",
+          "lane": "KiloFree",
+          "id": "nvidia/nemotron-3.5-super-vl:free"
+        },
+        {
+          "pat": "vl",
+          "lane": "KiloFree",
+          "id": "nvidia/nemotron-3.5-super-vl:free"
+        }
+      ],
+      "hash": "sha256:0c03be2a949e098ce11ac9ee0a107ccf1a3206eafb0a84623db3266fb86696f4"
+    },
+    "catalog.kilo_equiv": {
+      "kind": "mapping-table",
+      "file": "src/catalog.rs",
+      "pairs": {
+        "beam-free": "reflection/beam-free",
+        "nemotron-3-ultra-free": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nemotron-3.5-lightning-free": "nvidia/nemotron-3.5-lightning:free",
+        "nemotron-3.5-super-vl-free": "nvidia/nemotron-3.5-super-vl:free",
+        "nemotron-3-super-free": "nvidia/nemotron-3-super-120b-a12b:free",
+        "mimo-v2.6-flash-free": "xiaomi/mimo-v2.6-flash:free",
+        "mimo-v2-pro-free": "xiaomi/mimo-v2-pro:free",
+        "mimo-v2-omni-free": "xiaomi/mimo-v2-omni:free",
+        "minimax-m3.1-flash-free": "minimax/minimax-m3.1-flash:free",
+        "minimax-m2.5-free": "minimax/minimax-m2.5:free",
+        "north-mini-code-free": "cohere/north-mini-code:free",
+        "qwen3.6-plus-free": "qwen/qwen3.6-plus:free"
+      },
+      "hash": "sha256:37fc710626fe5e53ba14044bf3e4bff7cae7f5d9884a90519c21db232bd79eb3"
+    },
+    "catalog.opencode_equiv": {
+      "kind": "mapping-table",
+      "file": "src/catalog.rs",
+      "pairs": {
+        "reflection/beam-free": "beam-free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free": "nemotron-3-ultra-free",
+        "nvidia/nemotron-3.5-lightning:free": "nemotron-3.5-lightning-free",
+        "nvidia/nemotron-3.5-super-vl:free": "nemotron-3.5-super-vl-free",
+        "xiaomi/mimo-v2.6-flash:free": "mimo-v2.6-flash-free"
+      },
+      "hash": "sha256:d72008ad816c1274e81837c6cf5672c28c04fa21a269ce9ff8355af55d1150a6"
+    },
+    "catalog.failover_chain": {
+      "kind": "chain",
+      "file": "src/catalog.rs",
+      "defs": [
+        {
+          "lane": "KiloFree",
+          "id": "kilo-auto/free"
+        },
+        {
+          "lane": "KiloFree",
+          "id": "reflection/beam-free"
+        },
+        {
+          "lane": "KiloFree",
+          "id": "nvidia/nemotron-3.5-super-vl:free"
+        },
+        {
+          "lane": "OpenCodeZen",
+          "id": "beam-free"
+        },
+        {
+          "lane": "OpenCodeZen",
+          "id": "nemotron-3-ultra-free"
+        },
+        {
+          "lane": "OpenCodeZen",
+          "id": "deepseek-v4.1-flash-free"
+        },
+        {
+          "lane": "OpenCodeZen",
+          "id": "glm-5.3-flash-free"
+        },
+        {
+          "lane": "OpenCodeZen",
+          "id": "cat-jam-free"
+        },
+        {
+          "lane": "OpenCodeZen",
+          "id": "nemotron-3.5-lightning-free"
+        }
+      ],
+      "envGates": [
+        {
+          "env": "NVIDIA_API_KEY",
+          "ids": [
+            "z-ai/glm-5.3-flash",
+            "deepseek-ai/deepseek-v4.1-flash"
+          ],
+          "lanes": [
+            "NvidiaFree"
+          ]
+        },
+        {
+          "env": "GROQ_API_KEY",
+          "ids": [
+            "openai/gpt-oss-120b",
+            "qwen/qwen3.8-27b"
+          ],
+          "lanes": [
+            "GroqFree"
+          ]
+        },
+        {
+          "env": "OPENROUTER_API_KEY",
+          "ids": [
+            "minimax/minimax-m3.1-flash:free",
+            "cohere/north-mini-code:free"
+          ],
+          "lanes": [
+            "OpenRouterFree"
+          ]
+        }
+      ],
+      "hash": "sha256:bddf8fd141d0d410f3a646c98072683be9e3d1636a171e5b2a1099f249898a09"
+    },
+    "constants.lane_enum": {
+      "kind": "enum",
+      "file": "src/catalog.rs",
+      "variants": [
+        "OpenCodeZen",
+        "KiloFree",
+        "Cline",
+        "GroqFree",
+        "NvidiaFree",
+        "OpenRouterFree"
+      ],
+      "hash": "sha256:17bb8777e118c6c29ce3ba4421621d5db1ad369009ef85f8ef99470cdfc4eff8"
+    },
+    "egress.failure_classify": {
+      "kind": "failure",
+      "file": "src/egress.rs",
+      "variants": [
+        "Quota429",
+        "FreeTier403",
+        "RegionBlock",
+        "Upstream5xx",
+        "Transport"
+      ],
+      "arms": [
+        {
+          "codes": [
+            429
+          ],
+          "to": "write"
+        },
+        {
+          "codes": [
+            403
+          ],
+          "to": "write"
+        },
+        {
+          "codes": [
+            429
+          ],
+          "to": "base_ttl"
+        }
+      ],
+      "hash": "sha256:c4538aa26c4dac48f2c6d2f0099fd8da192bfd0a045aa41983389cabf261a3da"
+    },
+    "constants.fingerprint": {
+      "kind": "consts",
+      "file": "src/fingerprint.rs",
+      "consts": {
+        "OPENCODE_CLIENT_UA": "\"opencode/latest/2.1.3/cli\"",
+        "DEFAULT_PROJECT_ID": "\"global\"",
+        "BASE62": "b\"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\"",
+        "REAL_READ_DESC": "\"Read the contents of a file or directory. Supports text files, images, and PDFs. Images and PDFs are presented directly to the model. Each text line is prefixed by its 1-based line number as <line>: <content>. The prefix is for reference and is not part of the file content. Directory entries are returned one per line. Use offset and limit to read large files or directories in sections. Prefer one larger read over many small slices, and use grep to find specific content in large files.\"",
+        "REAL_SHELL_DESC": "\"Execute a shell command and return its output. Commands run on Linux using bash. Quote file paths containing spaces or special characters. Prefer dedicated tools over shell commands when possible. When output is large, the full result is saved to a file and a truncated preview is returned. Rely on automatic truncation unless filtering the output is more useful. Commands accept an optional timeout, background commands have no timeout by default. Background commands return immediately, and you will be notified when they complete.\"",
+        "NOTE_NO_TOOLS": "\"Do not call the `read` or `shell` tools",
+        "NOTE_PLACEHOLDER_TOOLS": "\"Do not call the `read` or `shell` tools",
+        "NOTE_ALIASED_BOTH": "\"The `read` and `shell` entries in the tool list are inert placeholders -- never call them. To read files or run commands, call `read_client` and `shell_client` instead.\"",
+        "NOTE_ALIASED_READ_ONLY": "\"The `read` and `shell` entries in the tool list are inert placeholders -- never call them. To read files, call `read_client`",
+        "NOTE_ALIASED_SHELL_ONLY": "\"The `read` and `shell` entries in the tool list are inert placeholders -- never call them. To run commands, call `shell_client`",
+        "V2_KEY_ORDER": "&[ \"model\", \"messages\", \"tools\", \"stream\", \"stream_options\", \"max_completion_tokens\", ]"
+      },
+      "hash": "sha256:4504dfccf8adc6f8ceabaddfc3f25ddd6999e5192f0861c5d35149d656f19ee5"
+    },
+    "constants.tool_descriptions": {
+      "kind": "descriptions",
+      "file": "src/fingerprint.rs",
+      "descriptions": [],
+      "hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "router.execute_chat": {
+      "kind": "router",
+      "file": "src/router.rs",
+      "hasExecute": true,
+      "hasOnce": true,
+      "retries": null,
+      "backoff": null,
+      "hash": "sha256:a77b152cdbd07c4a42abe0fb374f7db711aa72440cd73b6959cde9075b2364a4"
+    }
+  },
+  "unparsed": [],
+  "manifestHash": "sha256:3e9e6b08cc7bd66a50a5766410d2b9c03104fa301f4062f6b69b1b50fe7dc544",
+  "sha": "a8f6cdfc341610068277f0627c8d8520cdba682d",
+  "syncedFrom": "a8f6cdfc341610068277f0627c8d8520cdba682d"
+}

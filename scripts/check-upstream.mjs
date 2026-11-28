@@ -17,11 +17,21 @@ const DEFAULT_REPO = 'wayne091106-hash/zfr-core'
 const DEFAULT_BRANCH = 'main'
 
 function loadState() {
-  if (!existsSync(STATE)) return { repo: DEFAULT_REPO, branch: DEFAULT_BRANCH, sha: null }
+  const raw = loadRawState()
+  // sha 显式兜底 null：空文件或字段缺失时 undefined 会让 state.sha !== sha
+  // 恒为真，firstRun 判断失效，每轮都被当成"有变化"。
+  return { repo: DEFAULT_REPO, branch: DEFAULT_BRANCH, sha: null, ...raw }
+}
+
+/** 读原始状态文件，不套默认值、不吞掉未知字段。
+ *  --write 需要它来做合并写入，否则 manifestHash / blobs 这些会被冲掉。 */
+function loadRawState() {
+  if (!existsSync(STATE)) return {}
   try {
-    return { repo: DEFAULT_REPO, branch: DEFAULT_BRANCH, ...JSON.parse(readFileSync(STATE, 'utf8')) }
+    const parsed = JSON.parse(readFileSync(STATE, 'utf8'))
+    return parsed && typeof parsed === 'object' ? parsed : {}
   } catch {
-    return { repo: DEFAULT_REPO, branch: DEFAULT_BRANCH, sha: null }
+    return {}
   }
 }
 
@@ -63,10 +73,21 @@ try {
     else console.log('\n无变化。')
   }
 
-  // --write 只在建立基线或手动确认适配完成时用
+  // --write 只在建立基线或手动确认适配完成时用。
+  // 必须合并而不是重建：直接写 {repo,branch,sha,checkedAt} 会把
+  // manifestHash / extractorVersion / blobs / lastSyncedAt 全部抹掉，
+  // 下次同步就丢了基线指纹，parity 门禁也无从对账。
   if (process.argv.includes('--write')) {
-    writeFileSync(STATE, JSON.stringify({ repo: state.repo, branch: state.branch, sha, checkedAt: new Date().toISOString() }, null, 2) + '\n')
-    console.log(`\n已写入 ${STATE}`)
+    const prev = loadRawState()
+    const next = {
+      ...prev,
+      repo: state.repo,
+      branch: state.branch,
+      sha,
+      checkedAt: new Date().toISOString(),
+    }
+    writeFileSync(STATE, JSON.stringify(next, null, 2) + '\n')
+    console.log(`\n已写入 ${STATE}（保留 ${Object.keys(prev).filter((k) => !(k in next)).join(', ') || '无'} 等既有字段）`)
   }
 
   process.exit(changed ? 1 : 0)

@@ -29,58 +29,29 @@ import {
   GROQ_API_BASE, NVIDIA_API_BASE, OPENROUTER_API_BASE,
   ONESEARCH_BASE, ONESEARCH_CHAT_PATH,
 } from "./constants.mjs";
+// 生成层：上游 catalog.rs 的模型行，由 scripts/upstream-sync.mjs 写入。
+import { UPSTREAM_ROWS } from "./upstream/catalog-rows.mjs";
+// 本地层：移植版独有的 OneSearch 行，同步器永不写入。
+import { ONESEARCH_ROWS, ONESEARCH_BARE_IDS } from "./local/catalog-local.mjs";
 
-/** builtin_catalog() — catalog.rs 36-276 verbatim.
- *  Row shape: [id, lane, context_window, max_output, vision, reasoning]. */
+/**
+ * builtin_catalog() — 合成自两处，本文件不再持有任何一行模型数据：
+ *
+ *   1. src/upstream/catalog-rows.mjs   【生成层】上游 catalog.rs 的 29 行，
+ *      由 scripts/upstream-sync.mjs 写入，勿手改。
+ *   2. src/local/catalog-local.mjs     【本地层】移植版独有的 OneSearch 行，
+ *      同步器物理上不写这里。
+ *
+ * 这个拆分就是"自动跟随上游 + 不被覆盖"的落点：上游加模型只改生成层，
+ * 我们的行永远在本地层，两边在运行时拼起来。
+ *
+ * 行形状：{ id, lane, context_window, max_output, vision, reasoning }
+ */
 export const BUILTIN_CATALOG = [
-  // --- OpenCode Zen lane (catalog.rs 39-118) ---
-  ["beam-free", Lane.OPENCODE_ZEN, 1048576, 131072, false, true],
-  ["cat-jam-free", Lane.OPENCODE_ZEN, 1000000, 131072, false, true],
-  ["nemotron-3-ultra-free", Lane.OPENCODE_ZEN, 1000000, 131072, false, true],
-  ["nemotron-3.5-lightning-free", Lane.OPENCODE_ZEN, 262144, 262144, false, true],
-  ["flint-40b-free", Lane.OPENCODE_ZEN, 262144, 65536, false, true],
-  ["deepseek-v4.1-flash-free", Lane.OPENCODE_ZEN, 262144, 65536, false, true],
-  ["glm-5.3-flash-free", Lane.OPENCODE_ZEN, 204800, 131072, false, true],
-  ["mimo-v2.6-flash-free", Lane.OPENCODE_ZEN, 262144, 65536, false, true],
-  ["nemotron-3.5-super-vl-free", Lane.OPENCODE_ZEN, 262144, 65536, true, true],
-  ["big-pickle", Lane.OPENCODE_ZEN, 200000, 32000, false, true],
-
-  // --- Kilo lane, keyless free pool (catalog.rs 120-223) ---
-  ["kilo-auto/free", Lane.KILO_FREE, 256000, 65536, true, true],
-  ["reflection/beam-free", Lane.KILO_FREE, 1048576, 131072, false, true],
-  ["nvidia/nemotron-3.5-super-vl:free", Lane.KILO_FREE, 1000000, 65536, true, true],
-  ["nvidia/nemotron-3-ultra-550b-a55b:free", Lane.KILO_FREE, 1000000, 65536, false, true],
-  ["nvidia/nemotron-3-super-120b-a12b:free", Lane.KILO_FREE, 262144, 65536, false, true],
-  ["nvidia/nemotron-3.5-lightning:free", Lane.KILO_FREE, 1000000, 65536, false, true],
-  ["cohere/north-mini-code:free", Lane.KILO_FREE, 256000, 65536, false, true],
-  ["poolside/laguna-s-2.1:free", Lane.KILO_FREE, 262144, 65536, false, true],
-  ["dots-studio/dots-3-note-preview:free", Lane.KILO_FREE, 512000, 65536, true, true],
-  ["recursive/flint-v1.0:free", Lane.KILO_FREE, 262144, 65536, false, true],
-  ["xingchen-agi/xing4.0-29b-a4b:free", Lane.KILO_FREE, 262144, 65536, false, true],
-  ["stealth/glyph-cluster", Lane.KILO_FREE, 256000, 65536, false, true],
-  ["openrouter/free", Lane.KILO_FREE, 200000, 65536, false, true],
-
-  // --- Cline lane, api.cline.bot (catalog.rs 224-274) ---
-  // catalog.rs notes these windows are "best-effort from Cline's own model cache"
-  // and that per-model limits rotate.
-  ["z-ai/glm-5.3-flash", Lane.CLINE, 204800, 131072, false, true],
-  ["cline-free/deepseek-v4.1-flash", Lane.CLINE, 1000000, 65536, false, true],
-  ["cline-free/mimo-v2.6-flash", Lane.CLINE, 262144, 65536, false, true],
-  ["cline-free/muse-spark-1.3-contributor", Lane.CLINE, 262144, 65536, true, true],
-  ["cline-free/solar-pro4", Lane.CLINE, 131072, 32768, false, true],
-  // catalog.rs 267-274 — same id as the Kilo row above, different lane.
-  // `resolve_model` sends a bare `poolside/...` to Kilo, so this row is reachable
-  // only as `cline/poolside/laguna-s-2.1:free`. See BUILTIN_BY_ID below.
-  ["poolside/laguna-s-2.1:free", Lane.CLINE, 262144, 65536, false, true],
-
-  // --- OneSearch / begamob lane (new) ---
-  // Upstream model ids are taken from OneSearchAi.MODELS in the APK; MODEL_MAP is
-  // an identity map (gpt-5-mini -> gpt-5-mini, gemini-2.5-pro -> gemini-2.5-pro),
-  // so the id we advertise is the id we send.
-  // The two windows below are the *published* model specs, NOT values observed in
-  // the APK — the APK never exposes a context limit. Treat them as declared caps.
-  ["gpt-5-mini", Lane.ONESEARCH, 400000, 128000, true, true],
-  ["gemini-2.5-pro", Lane.ONESEARCH, 1048576, 65536, true, true],
+  // 上游 Zen → Kilo → Cline，顺序与 catalog.rs 声明序一致。
+  ...UPSTREAM_ROWS,
+  // 我们的 OneSearch lane 钉在尾部，生成层只允许插在它之前。
+  ...ONESEARCH_ROWS,
 ].map(([id, lane, context_window, max_output, vision, reasoning]) =>
   ({ id, lane, context_window, max_output, vision, reasoning }));
 
@@ -95,11 +66,8 @@ export const CATALOG_IDS = [...BUILTIN_BY_ID.keys()];
  *  return mapping-only ids (see header note); route them only when this is true. */
 export const isDeclaredModel = (id) => BUILTIN_BY_ID.has(String(id ?? "").trim());
 
-/** resolve_model() — catalog.rs 279-327 verbatim, plus the ONESEARCH additions:
- *  a case-insensitive `onesearch/` prefix and the bare-id table below. Everything
- *  else (prefix order, role aliases, the `default` arm) stays byte-faithful. */
-const ONESEARCH_BARE_IDS = new Set(["gpt-5-mini", "gemini-2.5-pro"]);
-
+/** 裸 id 表已迁到 src/local/catalog-local.mjs 并在此 import，
+ *  这里只剩纯本地的 `onesearch/` 前缀剥离逻辑。 */
 export function resolveModel(raw) {
   const trimmed = String(raw ?? "").trim();
   const idx = trimmed.lastIndexOf("(");

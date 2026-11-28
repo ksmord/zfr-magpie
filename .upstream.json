@@ -2,5 +2,21 @@
   "repo": "wayne091106-hash/zfr-core",
   "branch": "main",
   "sha": "a8f6cdfc341610068277f0627c8d8520cdba682d",
-  "checkedAt": "2026-11-09T14:30:29.979Z"
+  "checkedAt": "2026-11-28T13:07:23.649Z",
+  "lastSyncedAt": "2026-11-28T13:07:23.658Z",
+  "manifestHash": "sha256:3e9e6b08cc7bd66a50a5766410d2b9c03104fa301f4062f6b69b1b50fe7dc544",
+  "extractorVersion": 2,
+  "blobs": {
+    "src/catalog.rs": "sha256:51ec968e9f9cbcf4b8d86399a7f3752748efb781ae5965571ae89656f1de7599",
+    "src/config.rs": "sha256:f3e95f8074db04c873607ddce6181e804ae491e3f9253b9b1e313823edf57cf8",
+    "src/daemon.rs": "sha256:368a1b5d6214df5ecf10895cc0775291ad01e6e50d16e4d1ae248006aabbeb01",
+    "src/egress.rs": "sha256:db71c2cf03179f78148aa3bd345fe5a600a47f5662b832c043ce7499ad9db41c",
+    "src/fingerprint.rs": "sha256:9ea3be76cca718604c8e120f08b4f025c1024dbcc1df88f8d77f36f23be30e3f",
+    "src/health.rs": "sha256:68c5c805a99bc31c5a002870810ac21d8eac8b63e6b23e4eb9eb7a0ed6c3bed8",
+    "src/lib.rs": "sha256:41b4e9e839be49f61684476c4bdce4c4140dec9a31a536980286e300d1a9daec",
+    "src/main.rs": "sha256:c71159782e42e219da306e79567c6b14dbaf5108869d9317c11b33a10e1ea5a3",
+    "src/router.rs": "sha256:50367097a0fcc8616fdf454fd659cb03c36dc189ff858500f296993f5361707d",
+    "src/server.rs": "sha256:7fc3e7998e30d05e10241454f527893b94ea6bb070f2a657e6285776ecb0be1b",
+    "src/service.rs": "sha256:53d822f5244b1a4be998a67896ad23d9e0eb0ebb0ee3337eabf0eeaecf6c527b"
+  }
 }
