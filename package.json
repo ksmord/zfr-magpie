@@ -1,6 +1,6 @@
 {
   "name": "zfr-magpie",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Self-contained Magpie provider plugin: zfr-core multi-egress IP rotation, OpenCode v2.1.3 protocol fingerprint, OneSearch (begamob) lane, cooldown failover — pure JS/TS, no Rust, no sidecar, no gateway.",
   "type": "module",
   "main": "./index.mjs",
@@ -14,6 +14,7 @@
     "LICENSE",
     "NOTICE",
     ".upstream.json",
+    "registry-entry.json",
     "assets/icon.svg",
     "assets/icon.png",
     "assets/icon-128.png"
@@ -52,6 +53,12 @@
     "upstream": "node scripts/check-upstream.mjs"
   },
   "magpie": {
+    "name": "ZFR Core (multi-egress)",
+    "icon": "assets/icon-128.png",
+    "providers": [
+      "zfr"
+    ],
+    "community": true,
     "maxConcurrency": 2,
     "upstream": "wayne091106-hash/zfr-core"
   }
