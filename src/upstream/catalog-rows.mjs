@@ -34,8 +34,6 @@ export const KILO_ROWS = [
   ["nvidia/nemotron-3-super-120b-a12b:free", KILO, 262144, 65536, false, true],
   ["nvidia/nemotron-3.5-lightning:free", KILO, 1000000, 65536, false, true],
   ["cohere/north-mini-code:free", KILO, 256000, 65536, false, true],
-  // 与 Kilo 行同 id、不同 lane。resolve_model 把裸 `poolside/...` 投给 Kilo，
-  // 所以这行只能经 `cline/poolside/laguna-s-2.1:free` 到达。见 BUILTIN_BY_ID。
   ["poolside/laguna-s-2.1:free", KILO, 262144, 65536, false, true],
   ["dots-studio/dots-3-note-preview:free", KILO, 512000, 65536, true, true],
   ["recursive/flint-v1.0:free", KILO, 262144, 65536, false, true],

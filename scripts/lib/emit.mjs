@@ -67,9 +67,12 @@ const LANE_NOTES = {
   cline: ['// 窗口值是 Cline 自家 model cache 的 best-effort，会轮换。'],
 }
 
-/** 行级补充注释，按 id 命中。缩进对齐到行字面量，读起来才不割裂。 */
+/** 行级补充注释，按 `lane:id` 复合键命中。
+ *  不能用单独 id：同一个 id 可能同时出现在两条 lane（例如
+ *  `poolside/laguna-s-2.1:free` 在 Kilo 与 Cline 都有），只按 id 会把
+ *  "与 Kilo 行同 id" 这种话贴到 Kilo 自己那一行上，自相矛盾。 */
 const ROW_NOTES = {
-  'poolside/laguna-s-2.1:free': [
+  'cline:poolside/laguna-s-2.1:free': [
     '  // 与 Kilo 行同 id、不同 lane。resolve_model 把裸 `poolside/...` 投给 Kilo，',
     '  // 所以这行只能经 `cline/poolside/laguna-s-2.1:free` 到达。见 BUILTIN_BY_ID。',
   ],
@@ -221,7 +224,7 @@ export function renderCatalogRows(manifest, baselineSha, opts = {}) {
     for (const note of LANE_NOTES[lane] ?? []) L.push(note)
     L.push(`export const ${varName} = [`)
     for (const r of rows) {
-      for (const note of ROW_NOTES[asRow(r).id] ?? []) L.push(note)
+      for (const note of ROW_NOTES[`${lane}:${asRow(r).id}`] ?? []) L.push(note)
       L.push(rowLit(r, ref))
     }
     L.push('];')

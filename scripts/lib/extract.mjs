@@ -58,6 +58,40 @@ function extractConsts(src) {
  *
  * 返回 [{id, lane, context_window, max_output, vision, reasoning, raw}]
  */
+/** 从 `openIdx`（指向开符号）起按平衡括号找配对闭符号，跳过 Rust 字符串字面量
+ *  （`"..."` 与原始字符串 `r"..."` / `r#"..."#`）里的括号。
+ *  不跳字符串的话，上游 id 写 `"a}b"` 会让 `}` 提前闭合，把相邻两行吞成一行、
+ *  且 unparsed 为 0 —— 不可信输入能悄悄改掉抽取结果。找不到返回 -1。 */
+function matchBalanced(src, openIdx) {
+  let depth = 0
+  for (let i = openIdx; i < src.length; i++) {
+    const c = src[i]
+    if (c === '"') { // 普通字符串，处理 \ 转义
+      i++
+      while (i < src.length) {
+        if (src[i] === '\\') { i += 2; continue }
+        if (src[i] === '"') break
+        i++
+      }
+      continue
+    }
+    if (c === 'r' && (src[i + 1] === '"' || src[i + 1] === '#')) { // 原始字符串
+      let j = i + 1, hashes = 0
+      while (src[j] === '#') { hashes++; j++ }
+      if (src[j] === '"') {
+        const term = '"' + '#'.repeat(hashes)
+        const end = src.indexOf(term, j + 1)
+        if (end < 0) return -1
+        i = end + term.length - 1
+        continue
+      }
+    }
+    if (c === '{') depth++
+    else if (c === '}') { depth--; if (depth === 0) return i }
+  }
+  return -1
+}
+
 function extractCatalogRows(src) {
   const rows = []
   const broken = []
@@ -68,16 +102,10 @@ function extractCatalogRows(src) {
   const openRe = /\bModelEntry\s*\{/g
   let om
   while ((om = openRe.exec(src))) {
-    const start = om.index + om[0].length
-    let depth = 1
-    let i = start
-    for (; i < src.length && depth > 0; i++) {
-      const c = src[i]
-      if (c === '{') depth++
-      else if (c === '}') depth--
-    }
-    if (depth !== 0) break // 块没闭合 = 源码被截断，交给上层 unparsed
-    const body = src.slice(start, i - 1)
+    const openBrace = om.index + om[0].length - 1
+    const closeBrace = matchBalanced(src, openBrace)
+    if (closeBrace < 0) break // 块没闭合 = 源码被截断，交给上层 unparsed
+    const body = src.slice(openBrace + 1, closeBrace)
 
     // 字段声明里 `id: String` 会命中 id 正则但取不到字符串字面量 -> 跳过
     const idM = /\bid\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(body)
@@ -130,22 +158,14 @@ function extractCatalogRows(src) {
   return { rows, broken }
 }
 
-/** 从 `fn xxx` 起点截到配对的花括号末尾。
+/** 从 `fn xxx` 起点截到配对的花括号末尾（跳过字符串字面量里的括号）。
  *  原来用 `src.slice(idx, idx + 4000)` 是个固定的魔法窗口：函数变长就截断，
  *  变短就把后面别的函数吞进来，两种都会让 hash 随机漂移。 */
 function sliceFn(src, idx) {
   const brace = src.indexOf('{', idx)
   if (brace === -1) return src.slice(idx)
-  let depth = 0
-  for (let i = brace; i < src.length; i++) {
-    const c = src[i]
-    if (c === '{') depth++
-    else if (c === '}') {
-      depth--
-      if (depth === 0) return src.slice(idx, i + 1)
-    }
-  }
-  return src.slice(idx)
+  const end = matchBalanced(src, brace)
+  return end < 0 ? src.slice(idx) : src.slice(idx, end + 1)
 }
 
 /** 抽取 `match` 臂，支持三种真上游形态：

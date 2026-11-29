@@ -640,6 +640,33 @@ t("onesearch: APK retry ring is wired, not just declared", async () => {
   }
 });
 
+// 回归：多个 TOOL_CALL 连续出现时不能被并吞成一个。
+// 旧实现用 lastIndexOf(")") 找闭合，会把第二个调用的尾巴塞进第一个的 args。
+t("onesearch: 连续两个 TOOL_CALL 各解析各的；args 内的括号/引号不误切", () => {
+  const first = parseToolCall('TOOL_CALL:a(1) then TOOL_CALL:b(2)', 0);
+  assert.equal(first.tool.function.name, "a");
+  assert.equal(first.tool.function.arguments, "1");
+  const second = parseToolCall('TOOL_CALL:a(1) then TOOL_CALL:b(2)', first.cursor);
+  assert.equal(second.tool.function.name, "b");
+  assert.equal(second.tool.function.arguments, "2");
+  // args 里含括号与引号：按括号配平+跳字符串，不能截错。
+  const nested = parseToolCall('TOOL_CALL:f(add(1,2), "a)b")', 0);
+  assert.equal(nested.tool.function.name, "f");
+  assert.equal(nested.tool.function.arguments, 'add(1,2), "a)b"');
+  // 流式未闭合：先不产出，等下一块。
+  assert.equal(parseToolCall("TOOL_CALL:search(part", 0).found, false);
+});
+
+// 回归：identity 必须按 seed 区分，不能所有 key 共用一个设备身份。
+t("onesearch: 不同 seed 得到不同 userId/deviceId，同 seed 稳定", () => {
+  resetOnesearchIdentity();
+  const idA = userIdOfHeader(userHeader("keyA"));
+  const idB = userIdOfHeader(userHeader("keyB"));
+  assert.ok(idA && idB);
+  assert.notEqual(idA, idB, "换 key 必须换身份，否则多账号共用同一 userId/deviceId");
+  assert.equal(userIdOfHeader(userHeader("keyA")), idA, "同 seed 要稳定（会话亲和）");
+});
+
 await done();
 console.log(`\n[UNIT] pass=${pass} fail=${fail}`);
 if (fail) process.exit(1);

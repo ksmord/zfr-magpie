@@ -12,7 +12,24 @@ export class GuardViolation extends Error {
   }
 }
 
-const norm = (p) => p.split(sep).join('/').replace(/^\.\//, '')
+/** 归一：统一分隔符、去掉 `.` 段、**折叠 `..` 段**，保留结尾斜杠以区分"目录"与"文件"。
+ *  折叠是必须的：`src/upstream/../local/x` 若原样保留，`underDir(p,'src/upstream')`
+ *  会因前缀匹配把它判成可写，实际却落在 `src/local/` —— 白名单被 `..` 绕过。
+ *  纯词法折叠，不碰文件系统；越到根外的 `..` 保留在头部，由 escapesRoot 兜底。 */
+const norm = (p) => {
+  const raw = String(p).split(sep).join('/')
+  const trailing = raw.endsWith('/')
+  const out = []
+  for (const s of raw.split('/')) {
+    if (s === '' || s === '.') continue
+    if (s === '..') {
+      if (out.length && out[out.length - 1] !== '..') out.pop()
+      else out.push('..')
+    } else out.push(s)
+  }
+  const joined = out.join('/')
+  return trailing && joined ? joined + '/' : joined
+}
 
 /** 越界判定：绝对路径，或归一后仍以 `..` 段开头/包含。
  *  只看 `p.startsWith('..')` 有两个漏洞：
@@ -63,10 +80,19 @@ export function makeGuard(ledger, root) {
     if (!ok) {
       throw new GuardViolation(relPath, `不在可写白名单内（${writable.join(', ')}）`)
     }
-    return resolve(root, p)
+    // 第二道保险：词法归一之后，再用真实 resolve 确认落点仍在 root 之内。
+    // 万一 norm 的分隔符/.. 处理将来被改动出漏，这一道挡住"归一正确但落点出界"。
+    const abs = resolve(root, p)
+    const rootAbs = resolve(root)
+    if (abs !== rootAbs && !abs.startsWith(rootAbs + sep)) {
+      throw new GuardViolation(relPath, `落点越过仓库根：${abs}`)
+    }
+    return abs
   }
 
-  /** 只读面：生成层 + 状态文件。others 不拒绝读（同步器本身不主动读 local/，但不禁止外部调用）。 */
+  /** 只读解析：只拦绝对路径/越界路径，不做分层校验。
+   *  同步器本身不主动读 local/、patches/（它只读生成层与状态文件），
+   *  所以这里不按层拒绝——保留给外部调用读取任意仓库内文件。 */
   function assertReadable(relPath) {
     const p = norm(relPath)
     if (escapesRoot(p)) {

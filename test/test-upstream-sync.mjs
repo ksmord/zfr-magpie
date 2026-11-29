@@ -678,6 +678,62 @@ await t("repo: constants.tool_descriptions 有裁决，不再挂「待裁决」"
   assert.equal(hit.entry.emit, "const");
 });
 
+await t("regress: guard 挡住 `子目录/../local` 这类同根绕过（折叠 .. 后落点须仍在白名单）", () => {
+  const g = makeGuard(LEDGER, ROOT);
+  // 这些都以可写前缀 "src/upstream" 开头，旧 norm 不折叠 .. 时会被放行，
+  // 实际落点却在 src/local / src/patches —— 白名单形同虚设。
+  for (const p of [
+    "src/upstream/../local/catalog-local.mjs",
+    "src/upstream/../patches/p.mjs",
+    "src/upstream/a/../../local/x.mjs",
+  ]) {
+    assert.throws(() => g.assertWritable(p), GuardViolation, `${p} 必须被拒（会落到 local/patches）`);
+  }
+  // 合法生成层路径不受影响。
+  assert.ok(g.assertWritable("src/upstream/catalog-rows.mjs").endsWith("src/upstream/catalog-rows.mjs"));
+});
+
+await t("regress: 字符串里的 `}` 不会把相邻两条 catalog 行吞成一条", () => {
+  const mk = (id) => `
+pub fn builtin_catalog() -> Vec<ModelEntry> {
+  vec![
+    ModelEntry { id: "${id}".into(), lane: Lane::Cline, context_window: 1, max_output: 2, vision: true, reasoning: false },
+    ModelEntry { id: "second".into(), lane: Lane::Cline, context_window: 3, max_output: 4, vision: false, reasoning: true },
+  ]
+}
+`;
+  // 只在括号计数里跳过字符串才能防住：不跳的话 "a}b" 会让第一条提前闭合，
+  // 第二条被并进残块而静默丢失，且 unparsed 为 0。
+  for (const id of ["a}b", "a{b", "plain"]) {
+    const env = extract({ "src/catalog.rs": mk(id) });
+    const u = env.units["catalog.builtin_rows.CLINE"];
+    assert.equal(u?.rows.length, 2, `id=${JSON.stringify(id)} 时两行都要在`);
+    assert.deepEqual(u.rows.map((r) => r.id), [id, "second"]);
+  }
+});
+
+await t("regress: 行级注释按 lane:id 命中，不贴到同名 id 的另一条 lane", () => {
+  const manifest = {
+    sha: "a".repeat(40),
+    units: {
+      "catalog.builtin_rows.KILO_FREE": {
+        kind: "catalog-rows", lane: "kilo_free",
+        rows: [{ id: "poolside/laguna-s-2.1:free", context_window: 1, max_output: 2, vision: true, reasoning: false }],
+      },
+      "catalog.builtin_rows.CLINE": {
+        kind: "catalog-rows", lane: "cline",
+        rows: [{ id: "poolside/laguna-s-2.1:free", context_window: 1, max_output: 2, vision: true, reasoning: false }],
+      },
+    },
+  };
+  const src = renderCatalogRows(manifest, manifest.sha);
+  // 注释里说的是"与 Kilo 行同 id"，只能出现在 Cline 段，不能在 Kilo 段里自相矛盾。
+  const kiloBlock = src.slice(src.indexOf("KILO_ROWS = ["), src.indexOf("CLINE_ROWS = ["));
+  const clineBlock = src.slice(src.indexOf("CLINE_ROWS = ["));
+  assert.ok(!kiloBlock.includes("与 Kilo 行同 id"), "注释不该贴在 Kilo 自己的行上");
+  assert.ok(clineBlock.includes("与 Kilo 行同 id"), "注释应贴在 Cline 那一行");
+});
+
 // ---- 收尾 ----------------------------------------------------------------
 await done();
 console.log(`\n${fail === 0 ? "全部通过" : "有失败"}：${pass} passed, ${fail} failed`);

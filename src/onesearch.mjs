@@ -58,24 +58,30 @@ export const ONESEARCH_RATE_LIMIT_MARKERS = Object.freeze([
 
 const b64u = (s) => Buffer.from(s, "utf8").toString("base64url");
 
-let IDS = null;
+let IDS = new Map();
 
 /** Deterministic identity. The APK generated a random userId/deviceId per install
- *  (buildUserHeader takes them as parameters); we mint once from a stable seed so
- *  that session affinity on the upstream survives a host restart. Values never
- *  leave the user-header / JWT pair. */
+ *  (buildUserHeader takes them as parameters); we mint from a stable seed so that
+ *  session affinity on the upstream survives a host restart. Values never leave
+ *  the user-header / JWT pair.
+ *
+ *  按 seed 分别缓存：之前只存一个 IDS，第一次用哪个 seed 就永远返回它，
+ *  换 seed 也拿不到新身份 —— 多账号/多租户会共用同一 userId/deviceId。 */
 export function onesearchIdentity(seed = "") {
-  if (IDS) return IDS;
+  const key = String(seed);
+  const hit = IDS.get(key);
+  if (hit) return hit;
   const h = createHmac("sha256", ONESEARCH_SECRET).update(`zfr:onesearch:${seed}`).digest("hex");
-  IDS = {
+  const id = {
     userId: h.slice(0, 16),
     deviceId: `${h.slice(16, 24)}-${h.slice(24, 28)}-${h.slice(28, 32)}`,
   };
-  return IDS;
+  IDS.set(key, id);
+  return id;
 }
 
-/** Test hook — drop the memoised identity. */
-export function resetOnesearchIdentity() { IDS = null; }
+/** Test hook — drop all memoised identities. */
+export function resetOnesearchIdentity() { IDS = new Map(); }
 
 /** mintToken() — smali 6402-6653.
  *  HS256, url-safe base64 without padding, header {alg,typ},
@@ -492,7 +498,12 @@ export function frame({ id, created, model, delta, finishReason = null }) {
 }
 
 /** parseToolCall() — smali 2933-... : scan a text buffer for `TOOL_CALL:<name>(<args>)`.
- *  Returns {tool, cursor, found} where cursor is the index just past the match. */
+ *  Returns {tool, cursor, found} where cursor is the index just past the match.
+ *
+ *  必须按括号配平找闭合的 `)`，不能用 lastIndexOf：
+ *  缓冲区里若出现第二个 `TOOL_CALL:`，lastIndexOf 会把它的尾部并进第一个的 args，
+ *  结果只解析出一个调用、第二个调用消失。args 里本身也可能含 `)` 或引号，
+ *  所以要跳过字符串字面量再数括号。 */
 export function parseToolCall(buf, from = 0) {
   const text = String(buf ?? "");
   const at = text.indexOf(ONESEARCH_TOOL_CALL_MARKER, from);
@@ -500,8 +511,27 @@ export function parseToolCall(buf, from = 0) {
   const after = at + ONESEARCH_TOOL_CALL_MARKER.length;
   const open = text.indexOf("(", after);
   if (open < 0) return { tool: null, cursor: after, found: false };
-  const close = text.lastIndexOf(")");
-  if (close < after || close < open) return { tool: null, cursor: after, found: false };
+
+  let depth = 0;
+  let inStr = false;
+  let quote = "";
+  let esc = false;
+  let close = -1;
+  for (let i = open; i < text.length; i++) {
+    const c = text[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === "\\") esc = true;
+      else if (c === quote) inStr = false;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === "`") { inStr = true; quote = c; continue; }
+    if (c === "(") depth++;
+    else if (c === ")") { depth--; if (depth === 0) { close = i; break; } }
+  }
+  // 括号还没闭合 = 调用被流式拆到下一块，先不产出，等更多数据。
+  if (close < 0) return { tool: null, cursor: at, found: false };
+
   const name = text.slice(after, open).trim();
   const args = text.slice(open + 1, close).trim();
   return {
